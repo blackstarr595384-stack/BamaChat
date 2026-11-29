@@ -177,7 +177,11 @@ class SettingsNavigationDeviceTest {
         composeRule.onNodeWithText("Erweiterte Einstellungen").performClick()
         composeRule.onNodeWithTag("voice_audio_settings_list", useUnmergedTree = true)
             .performScrollToNode(hasTextMatcher("Providerkonten und technische Stimmen"))
-        composeRule.onNodeWithText("Providerkonten und technische Stimmen").performClick()
+        // The lazy item can be visible while this row inside it is still off-screen.
+        composeRule.onNodeWithText("Providerkonten und technische Stimmen")
+            .performScrollTo()
+            .assertIsDisplayed()
+            .performClick()
         waitForTag("settings_detail_screen")
         composeRule.onNodeWithTag("voice_audio_settings_screen").assertDoesNotExist()
         composeRule.waitForIdle()
