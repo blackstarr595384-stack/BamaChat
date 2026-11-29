@@ -55,6 +55,7 @@ import com.example.bamachat.ui.provider.secretSummary
 import com.example.bamachat.ui.viewmodel.ProviderListItemUi
 import com.example.bamachat.ui.viewmodel.ProviderManagementEffect
 import com.example.bamachat.ui.viewmodel.ProviderManagementViewModel
+import com.example.bamachat.util.STANDARD_PROVIDER_SETTINGS_PATH
 
 @Composable
 fun ProviderManagementScreen(
@@ -101,7 +102,7 @@ fun ProviderManagementScreen(
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             item {
-                SettingsInfoCard("Die produktive Chat-Auswahl verwendet vorerst weiterhin die bisherigen KI-Einstellungen.")
+                SettingsInfoCard("API-Schlüssel für integrierte Anbieter hinterlegst du unter $STANDARD_PROVIDER_SETTINGS_PATH.")
             }
             item {
                 Button(

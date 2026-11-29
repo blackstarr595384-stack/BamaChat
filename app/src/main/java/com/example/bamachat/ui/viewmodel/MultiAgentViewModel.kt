@@ -13,6 +13,7 @@ import com.example.bamachat.util.EmotionAnalyzer
 import com.example.bamachat.util.EmotionSignal
 import com.example.bamachat.util.KnowledgeGraphExtractor
 import com.example.bamachat.util.MemoryFactExtractor
+import com.example.bamachat.util.STANDARD_PROVIDER_SETTINGS_PATH
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
@@ -160,7 +161,7 @@ class MultiAgentViewModel(
             appendLine(userPrompt.take(800))
             appendLine()
             appendLine("Empfohlener nächster Schritt:")
-            appendLine("Bitte prüfe API-Key/Provider in Einstellungen oder versuche den Prompt erneut.")
+            appendLine("Prüfe Anbieter und API-Schlüssel unter $STANDARD_PROVIDER_SETTINGS_PATH oder versuche den Prompt erneut.")
         }.trim()
     }
 

@@ -50,6 +50,7 @@ import com.example.bamachat.ui.viewmodel.ChatProviderChoiceUi
 import com.example.bamachat.ui.viewmodel.ChatProviderSelectionEffect
 import com.example.bamachat.ui.viewmodel.ChatProviderSelectionUiState
 import com.example.bamachat.ui.viewmodel.ChatProviderSelectionViewModel
+import com.example.bamachat.util.STANDARD_PROVIDER_SETTINGS_PATH
 
 internal class ChatProviderSelectionBackCoordinator {
     private var navigationCompleted = false
@@ -167,7 +168,7 @@ internal fun ChatProviderSelectionContent(
             item {
                 ChatProviderSelectionRow(
                     title = "BamaFlow Standard",
-                    subtitle = "Verwendet die normale BamaFlow-Anbieterkonfiguration.",
+                    subtitle = "Verwendet die Konfiguration unter $STANDARD_PROVIDER_SETTINGS_PATH.",
                     badge = "Standard",
                     selected = state.legacySelected,
                     enabled = !state.confirming,

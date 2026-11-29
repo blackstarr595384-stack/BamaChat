@@ -2,6 +2,7 @@ package com.example.bamachat.ui.screen
 
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
 import com.example.bamachat.data.provider.ProviderAuthenticationType
 import com.example.bamachat.data.provider.ProviderCapabilities
 import com.example.bamachat.data.provider.ProviderConnectionType
@@ -20,6 +21,7 @@ class ProviderManagementScreenTest {
     fun builtInCardHasNoDeleteOrDuplicateAction() {
         setCard(definition(ProviderId(ProviderId.OPENROUTER), builtIn = true))
 
+        composeRule.onNodeWithText("API-Schlüssel unter Einstellungen → KI und Modelle → Erweiterte Standard-Einstellungen hinterlegen.").assertExists()
         composeRule.onNodeWithTag("provider_card_0").assertExists()
         composeRule.onNodeWithTag("provider_delete").assertDoesNotExist()
         composeRule.onNodeWithTag("provider_duplicate").assertDoesNotExist()
@@ -41,6 +43,7 @@ class ProviderManagementScreenTest {
             }
         }
 
+        composeRule.onNodeWithText("API-Key gespeichert").assertExists()
         composeRule.onNodeWithTag("provider_delete").assertExists()
         composeRule.onNodeWithTag("provider_duplicate").assertExists()
     }

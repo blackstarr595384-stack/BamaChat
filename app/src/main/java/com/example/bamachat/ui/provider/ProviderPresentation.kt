@@ -5,6 +5,7 @@ import com.example.bamachat.data.provider.ProviderConnectionType
 import com.example.bamachat.data.provider.ProviderDefinition
 import com.example.bamachat.data.provider.ProviderRepositoryError
 import com.example.bamachat.data.provider.ProviderRepositoryException
+import com.example.bamachat.util.STANDARD_PROVIDER_SETTINGS_PATH
 
 internal fun ProviderConnectionType.displayName(): String = when (this) {
     ProviderConnectionType.OPENAI_COMPATIBLE -> "OpenAI-kompatibel"
@@ -17,7 +18,7 @@ internal fun ProviderAuthenticationType.displayName(): String = when (this) {
 }
 
 internal fun ProviderDefinition.secretSummary(): String = when {
-    builtIn -> "Schlüssel in bisherigen KI-Einstellungen"
+    builtIn && authenticationType == ProviderAuthenticationType.BEARER -> "API-Schlüssel unter $STANDARD_PROVIDER_SETTINGS_PATH hinterlegen."
     hasSecret -> "API-Key gespeichert"
     authenticationType == ProviderAuthenticationType.NONE_LOCAL_ONLY -> "Kein API-Key erforderlich"
     else -> "Kein API-Key gespeichert"

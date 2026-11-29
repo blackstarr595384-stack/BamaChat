@@ -2,6 +2,7 @@ package com.example.bamachat.ui.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.bamachat.util.STANDARD_PROVIDER_SETTINGS_PATH
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -119,7 +120,7 @@ class HermesCodingAssistantViewModel @Inject constructor(
 
                     else -> {
                         _uiState.value = _uiState.value.copy(
-                            error = "Kein KI-Anbieter erreichbar. Bitte API-Schlüssel und Modell in den Einstellungen prüfen."
+                            error = "Kein KI-Anbieter erreichbar. Prüfe API-Schlüssel und Modell unter $STANDARD_PROVIDER_SETTINGS_PATH."
                         )
                     }
                 }
