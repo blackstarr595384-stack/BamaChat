@@ -32,6 +32,7 @@ import com.example.bamachat.util.AppTelemetry
 import com.example.bamachat.util.EmotionAnalyzer
 import com.example.bamachat.util.EmotionSignal
 import com.example.bamachat.util.MonetizationConfig
+import com.example.bamachat.util.STANDARD_PROVIDER_SETTINGS_PATH
 import com.example.bamachat.util.SecureSettingsStore
 import com.google.gson.Gson
 import com.google.gson.JsonArray
@@ -1190,7 +1191,7 @@ class ApiManager(
     }
 
     private fun formatHttpError(code: Int, body: String?): String = when (code) {
-        401 -> "API-Key ungültig (401). Prüfe deinen Key in Einstellungen."
+        401 -> "API-Schlüssel ungültig (401). Prüfe den Schlüssel unter $STANDARD_PROVIDER_SETTINGS_PATH."
         402 -> "Guthaben aufgebraucht (402)."
         403 -> "Zugriff verweigert (403)."
         404 -> "Modell nicht gefunden (404)."

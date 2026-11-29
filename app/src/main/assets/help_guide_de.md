@@ -257,7 +257,7 @@ Empfehlung bis öffentliche Seiten vorhanden sind:
 ### Chat antwortet nicht
 
 - Prüfe Internetverbindung.
-- Prüfe API-Key und Provider in **Einstellungen > KI & Modelle**.
+- Für integrierte Anbieter: Prüfe Anbieter und API-Schlüssel unter **Einstellungen → KI und Modelle → Erweiterte Standard-Einstellungen**.
 - Wechsle testweise auf einen anderen Provider.
 - Prüfe, ob Quota/Credits erschöpft sind.
 

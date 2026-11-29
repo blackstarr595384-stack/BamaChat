@@ -69,6 +69,7 @@ import com.example.bamachat.ui.viewmodel.ProviderEditorEffect
 import com.example.bamachat.ui.viewmodel.ProviderDiscoveryUiStatus
 import com.example.bamachat.ui.viewmodel.ProviderEditorUiState
 import com.example.bamachat.ui.viewmodel.ProviderEditorViewModel
+import com.example.bamachat.util.STANDARD_PROVIDER_SETTINGS_PATH
 
 @Composable
 fun ProviderEditorScreen(
@@ -141,7 +142,15 @@ fun ProviderEditorScreen(
             } else {
                 item { SettingsSectionTitle("VERBINDUNG") }
                 if (state.builtIn) {
-                    item { SettingsInfoCard("Integrierter Anbieter. Zugangsdaten werden weiterhin in den bisherigen KI-Einstellungen verwaltet.") }
+                    item {
+                        SettingsInfoCard(
+                            if (state.authenticationType == ProviderAuthenticationType.BEARER) {
+                                "Den API-Schlüssel für diesen Anbieter hinterlegst du unter $STANDARD_PROVIDER_SETTINGS_PATH."
+                            } else {
+                                "Kein API-Key erforderlich"
+                            }
+                        )
+                    }
                 }
                 item {
                     OutlinedTextField(

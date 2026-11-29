@@ -7,6 +7,7 @@ import com.example.bamachat.data.provider.ProviderRepository
 import com.example.bamachat.data.provider.ProviderSecretStorage
 import com.example.bamachat.data.provider.ProviderUrlPolicy
 import com.example.bamachat.data.provider.ProviderUrlValidationResult
+import com.example.bamachat.util.STANDARD_PROVIDER_SETTINGS_PATH
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.flow.Flow
@@ -48,7 +49,7 @@ class ActiveChatProviderResolver @Inject constructor(
         val provider = repository.getProvider(selection.providerId)
             ?: return invalid(ActiveChatProviderResolutionError.PROVIDER_MISSING, "Der ausgewählte Anbieter wurde gelöscht.")
         if (provider.builtIn || !provider.id.isCustom) {
-            return invalid(ActiveChatProviderResolutionError.BUILT_IN_NOT_ALLOWED, "Integrierte Anbieter verwenden weiterhin die bisherigen KI-Einstellungen.")
+            return invalid(ActiveChatProviderResolutionError.BUILT_IN_NOT_ALLOWED, "Integrierte Anbieter konfigurierst du unter $STANDARD_PROVIDER_SETTINGS_PATH.")
         }
         if (!provider.enabled) {
             return invalid(ActiveChatProviderResolutionError.PROVIDER_DISABLED, "Der ausgewählte Anbieter ist deaktiviert.")

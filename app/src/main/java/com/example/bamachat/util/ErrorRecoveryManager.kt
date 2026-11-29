@@ -110,7 +110,7 @@ object ErrorRecoveryManager {
                 code = "AUTH_ERROR",
                 title = "Authentifizierungsfehler",
                 description = "Dein API-Key ist ungültig oder abgelaufen.",
-                suggestion = "Überprüfe deine API-Keys in den Einstellungen (KI & Modelle).",
+                suggestion = "Prüfe den API-Schlüssel für integrierte Anbieter unter $STANDARD_PROVIDER_SETTINGS_PATH.",
                 actionLabel = "Zu Einstellungen",
                 isRetryable = false
             )

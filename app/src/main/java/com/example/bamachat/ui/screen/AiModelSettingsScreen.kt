@@ -27,6 +27,7 @@ import com.example.bamachat.ui.component.settings.settingsScreenContentPadding
 import com.example.bamachat.data.provider.chat.LegacyOllamaGuard
 import com.example.bamachat.ui.viewmodel.SettingsViewModel
 import com.example.bamachat.ui.viewmodel.ChatProviderSelectionViewModel
+import com.example.bamachat.util.STANDARD_PROVIDER_SETTINGS_PATH
 
 @Composable
 fun AiModelSettingsScreen(
@@ -90,7 +91,7 @@ fun AiModelSettingsScreen(
             }
             item {
                 SettingsInfoCard(
-                    text = "BamaFlow Standard verwendet die bisherigen Einstellungen. Eigene Anbieter verwenden die ausdrücklich ausgewählte Verbindung und das gewählte Modell.",
+                    text = "API-Schlüssel für BamaFlow Standard hinterlegst du unter $STANDARD_PROVIDER_SETTINGS_PATH. Eigene Anbieter verwenden die ausdrücklich ausgewählte Verbindung und das gewählte Modell.",
                     accent = MaterialTheme.colorScheme.tertiary
                 )
             }
@@ -107,7 +108,7 @@ fun AiModelSettingsScreen(
             item {
                 SettingsNavigationRow(
                     title = "Erweiterte Standard-Einstellungen",
-                    description = "Standard-Anbieter, automatischen Wechsel und weitere technische Optionen verwalten",
+                    description = "API-Schlüssel, Standard-Anbieter und automatischen Wechsel verwalten",
                     icon = Icons.Default.Settings,
                     onClick = onOpenLegacySettings
                 )
