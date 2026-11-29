@@ -5,6 +5,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasText as hasTextMatcher
+import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
@@ -69,6 +70,41 @@ class SettingsNavigationDeviceTest {
         }
 
         assertVoiceIdle()
+    }
+
+    @Test
+    fun billingActionsStayReadableOnNarrowDisplay() {
+        enterApp()
+        openBottomDestination("bottom_nav_settings", "settings_overview_screen")
+        composeRule.onNodeWithTag("settings_overview_list", useUnmergedTree = true)
+            .performScrollToNode(hasTestTag("settings_category_ai"))
+        composeRule.onNodeWithText("KI und Modelle").performClick()
+        composeRule.onNode(hasScrollToNodeAction(), useUnmergedTree = true)
+            .performScrollToNode(hasTextMatcher("Erweiterte Standard-Einstellungen"))
+        composeRule.onNodeWithText("Erweiterte Standard-Einstellungen").performClick()
+        waitForTag("settings_detail_screen")
+        val refresh = composeRule.onNodeWithText("Billing aktualisieren").performScrollTo()
+        refresh.assertIsDisplayed()
+        val labels = listOf("Pro 7,99€", "Expert 19,99€", "100 Credits", "300 Credits", "1000 Credits")
+        val bounds = labels.associateWith {
+            composeRule.onNodeWithText(it, useUnmergedTree = true).getUnclippedBoundsInRoot()
+        }
+        val config = composeRule.activity.resources.configuration
+        val status = listOf("Play Billing noch nicht verbunden", "Play Billing verbunden").single(::hasText)
+        val statusBounds = composeRule.onNodeWithText(status).getUnclippedBoundsInRoot()
+        val gap = refresh.getUnclippedBoundsInRoot().top - statusBounds.bottom
+        android.util.Log.i("BillingLayout", "width=${config.screenWidthDp} font=${config.fontScale} status=$status gap=$gap labels=$bounds")
+
+        // A collapsed label can grow even when the overall row still fits the screen.
+        bounds.forEach { (label, box) ->
+            assertTrue("$label needs visible width", box.right > box.left)
+            assertTrue("$label must fit within two lines", box.bottom - box.top <= 48.dp * config.fontScale)
+            composeRule.onNodeWithText(label, useUnmergedTree = true).performScrollTo().assertIsDisplayed()
+        }
+        listOf("Plan:", "Credits:").forEach { label ->
+            composeRule.onNodeWithText(label, substring = true).performScrollTo().assertIsDisplayed()
+        }
+        refresh.performScrollTo().assertIsDisplayed()
     }
 
     private fun checkSettingsDetails() {

@@ -494,6 +494,8 @@ Die Kennung beschreibt den Quellstand beim Build, nicht die APK-Signatur oder ei
 
 ## Einstellungsdetails
 
+Im Abo-Bereich unter „Erweiterte Standard-Einstellungen“ wechseln Preis- und Credit-Angebote bei zu wenig Platz als ganze Chips in die nächste Zeile. Der Gerätetest prüft die Beschriftungen sowie die Erreichbarkeit von Plan, Credits und „Billing aktualisieren“.
+
 Jeder Detail-Einstieg zeigt ausschließlich seinen gewählten Bereich mit passendem Seitentitel und ohne zusätzliche Kategorie-Akkordeons. Allgemein enthält App-Sprache und Bedienung; Darstellung, Agenten und Arbeitsbereiche & Automationen haben eigene Einträge in der Übersicht. Erweitert führt zu den technischen KI-Optionen, Datenschutz zu Datenoptionen und der technische Audio-Einstieg nur zu Sprache & Unterhaltung. Die vorhandenen Direkteinstiege (general/chat/voice/workspaces/ai/agents/data) bleiben erhalten; unbekannte oder fehlende Bereichskennungen fallen auf Allgemein zurück.
 
 Die Übersicht beziehungsweise Audio-Seite wird während der Detailansicht ersetzt; Zurück-Pfeil und System-Zurück führen zum jeweiligen Einstieg zurück. Der Scrollbereich nutzt die verfügbare Höhe. Einstellungen und Bestätigungen für sensible Aktionen bleiben erhalten. SettingsNavigationDeviceTest prüft alle sieben Detailbereiche, die Abwesenheit fremder Bereiche und die Zurück-Navigation bei weiterhin inaktiver Sprachsitzung.

@@ -65,7 +65,7 @@ import com.example.bamachat.voice.RealtimeTurnTaking
 import com.example.bamachat.voice.RealtimeVoice
 import java.util.Locale
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Suppress("UNUSED_VARIABLE", "UNUSED_PARAMETER")
 @Composable
 fun SettingsDialog(
@@ -1011,7 +1011,7 @@ fun SettingsDialog(
                                 fontSize = 11.sp,
                                 color = if (billingReady) Color(0xFF00B894) else Color.Gray
                             )
-                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 AssistChip(
                                     onClick = {
                                         val activity = context as? android.app.Activity ?: return@AssistChip
@@ -1029,7 +1029,7 @@ fun SettingsDialog(
                                     enabled = billingReady && !purchaseInProgress
                                 )
                             }
-                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 AssistChip(
                                     onClick = {
                                         val activity = context as? android.app.Activity ?: return@AssistChip
