@@ -1,5 +1,6 @@
 package com.example.bamachat.ui.screen
 
+import android.util.Log
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.test.assertIsDisplayed
@@ -17,22 +18,44 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
 import androidx.lifecycle.ViewModelProvider
+import androidx.test.core.app.ApplicationProvider
 import androidx.test.espresso.Espresso.pressBack
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.uiautomator.UiDevice
 import com.example.bamachat.MainActivity
+import com.example.bamachat.ensureFirebaseInitialized
 import com.example.bamachat.ui.viewmodel.BamaVoiceViewModel
 import com.example.bamachat.voice.VoiceSessionState
 import org.junit.Assert.assertTrue
+import org.junit.Assert.assertEquals
+import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
+import org.junit.rules.ExternalResource
+import org.junit.rules.RuleChain
 import org.junit.runner.RunWith
 
 @RunWith(AndroidJUnit4::class)
 class SettingsNavigationDeviceTest {
+    private val composeRule = createAndroidComposeRule<MainActivity>()
+
     @get:Rule
-    val composeRule = createAndroidComposeRule<MainActivity>()
+    val testRules: RuleChain = RuleChain.outerRule(object : ExternalResource() {
+        override fun before() {
+            ensureFirebaseInitialized(ApplicationProvider.getApplicationContext())
+        }
+    }).around(composeRule)
+
+    @Before
+    fun checkDisplayConfiguration() {
+        val config = composeRule.activity.resources.configuration
+        Log.i("SettingsNavigationTest", "widthDp=${config.screenWidthDp} fontScale=${config.fontScale}")
+        if (InstrumentationRegistry.getArguments().getString("verifyNarrowDisplay") == "true") {
+            assertEquals("Displaybreite aus der Activity-Konfiguration", 320, config.screenWidthDp)
+            assertEquals("Schriftfaktor aus der Activity-Konfiguration", 1.45f, config.fontScale, 0f)
+        }
+    }
 
     @Test
     fun chatAndSettingsNavigationRemainsStableAcrossAllEntrypoints() {

@@ -465,17 +465,18 @@ Hinweis: Für echte Ausführung ist ein verbundenes Gerät/Emulator + `adb` nöt
 ## UI-Screenshot-Workflow (GitHub Actions)
 - Workflow:
   - `.github/workflows/ui-screenshots.yml`
-- Vier ausgewählte UI-Tests:
+- Vier ausgewählte UI-Tests bei Standardgröße:
   - `AppScreenshotCaptureTest#captureCoreScreens`: Home-Hub, Chat-Kachel und Screenshots.
   - `ChatProviderSwitcherTest#legacyChatProviderStatusNamesStandardExactlyOnce`: eindeutige Provider-Beschriftung.
   - `BamaChatBottomNavTest#settingsDestinationUsesFullAccessibleNameAndRemainsSelectable`: zugängliche Einstellungsnavigation.
   - `SettingsNavigationDeviceTest#chatAndSettingsNavigationRemainsStableAcrossAllEntrypoints`: Chat-/Einstellungswechsel über Bottom-Navigation und Chat-Menü, Voice-/Audio-Unterseite, Zurück-Navigation und ruhender Sprachmodus.
+- Derselbe Android-14-Emulator führt anschließend `billingActionsStayReadableOnNarrowDisplay` und `chatAndSettingsNavigationRemainsStableAcrossAllEntrypoints` bei 320 dp und Schriftfaktor 1,45 aus. Beide Tests prüfen die wirksame Konfiguration. Der Testlauf stellt die vorherigen Einstellungen auch bei Fehlern und behandelten Abbruchsignalen wieder her.
 - Start:
-  - Automatisch bei Pull Requests mit Änderungen unter `app/src/**` oder am Workflow.
+  - Automatisch bei Pull Requests mit Änderungen unter `app/src/**`, am Workflow oder an `scripts/android-ui-screenshots.sh`.
   - GitHub → `Actions` → `UI Screenshots` → `Run workflow`
 - Ergebnis:
   - Artifact `ui-screenshots` mit PNGs für Home-Hub und Chat.
-  - Artifact `ui-screenshots-debug` mit Testberichten und Logs; der Gerätebericht muss alle vier Tests enthalten.
+  - Artifact `ui-screenshots-debug` mit Logs und getrennten Testberichten. Unter `standard` stehen vier Ergebnisse und unter `narrow` zwei.
 
 ## Dokumentation für Entwickler
 Die komplette technische Entwickleranleitung ist hier:
