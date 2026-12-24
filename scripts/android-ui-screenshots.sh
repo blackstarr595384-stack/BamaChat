@@ -59,6 +59,7 @@ configure_narrow_display() {
 
 cleanup() {
     local result=$?
+    local restored_size restored_font
     trap - EXIT
     trap '' HUP INT TERM
     if [[ -n "${gradle_pid:-}" ]]; then
@@ -71,9 +72,16 @@ cleanup() {
         else
             adb shell settings --user current put system font_scale "$original_font" || result=1
         fi
-        if [[ "$(adb shell wm size | tr -d '\r')" != "$size" ||
-              "$(adb shell settings --user current get system font_scale | tr -d '\r')" != "$original_font" ]]; then
-            echo 'Failed to restore the emulator display settings' >&2
+        restored_size=$(adb shell wm size | tr -d '\r') || result=1
+        restored_font=$(adb shell settings --user current get system font_scale | tr -d '\r') || result=1
+        if [[ "$restored_size" != "$size" ]]; then
+            printf 'Display size restoration mismatch. Expected: %s. Observed: %s\n' "$size" "$restored_size" >&2
+            result=1
+        fi
+        # Android can persist the implicit 1.0 default after deleting font_scale.
+        if [[ "$restored_font" != "$original_font" &&
+              ! ( "$original_font" == null && "$restored_font" == 1.0 ) ]]; then
+            printf 'Font scale restoration mismatch. Expected: %s. Observed: %s\n' "$original_font" "$restored_font" >&2
             result=1
         fi
     fi
