@@ -8,6 +8,25 @@ enum class QuickActionSuggestion {
 }
 
 object QuickActionInterpreter {
+    // Draft hints require stronger signals than routing a submitted message.
+    private val codeDraft = Regex(
+        """(?m)^[ \t]*(?:(?:private |public |suspend |async )*(?:fun|def|function)\s+\w+\s*\(|(?:val|var|const|let)\s+\w+\s*=\s*\S|```[\w+#.-]*[ \t]*\r?\n\s*\S)"""
+    )
+    private val reviewDraft = Regex("""\b(code[ -]?review|prüfe (den |meinen )?code)\b""")
+    private val planDraft = Regex("""\b(roadmap|schritt für schritt|nächste schritte|(?:einen |projekt|sprint)plan)\b""")
+    private val researchDraft = Regex("""\b(recherchiere|faktencheck|aktuelle (news|nachrichten|preise|version)|neueste (version|meldungen))\b""")
+
+    fun suggestForDraft(text: String): QuickActionSuggestion? {
+        val sample = text.take(4096)
+        val lower = sample.lowercase()
+        return when {
+            codeDraft.containsMatchIn(sample) || reviewDraft.containsMatchIn(lower) -> QuickActionSuggestion.CODE_REVIEW
+            planDraft.containsMatchIn(lower) -> QuickActionSuggestion.PLAN
+            researchDraft.containsMatchIn(lower) -> QuickActionSuggestion.RESEARCH
+            else -> null
+        }
+    }
+
     private val researchKeywords = listOf(
         "aktuell", "heute", "latest", "news", "update", "release", "version",
         "vergleich", "faktencheck", "quelle", "research", "analyse"

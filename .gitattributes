@@ -1,1 +1,2 @@
 scripts/android-ui-screenshots.sh text eol=lf
+scripts/test-android-ui-restore.sh text eol=lf
