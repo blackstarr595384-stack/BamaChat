@@ -45,12 +45,24 @@ interface ChatDao {
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun insertTask(task: ChatTaskEntity)
 
-    @Query("UPDATE chat_tasks SET done = :done WHERE ownerScope = :scope AND conversationId = :id AND text = :text")
+    @Query("UPDATE chat_tasks SET done = :done, reminderMinute = NULL WHERE ownerScope = :scope AND conversationId = :id AND text = :text")
     suspend fun setTaskDone(scope: String, id: String, text: String, done: Boolean)
 
     @Query("DELETE FROM chat_tasks WHERE ownerScope = :scope AND conversationId = :id AND text = :text")
     suspend fun removeTask(scope: String, id: String, text: String)
 
+
+    @Query("""UPDATE chat_tasks SET priority = :priority, dueDay = :day, reminderMinute = :minute
+        WHERE ownerScope = :scope AND conversationId = :id AND text = :text AND done = 0""")
+    suspend fun planTask(scope: String, id: String, text: String, priority: Int, day: Long?, minute: Int?): Int
+
+    @Query("""SELECT * FROM chat_tasks WHERE ownerScope = :scope AND done = 0
+        AND dueDay IS NOT NULL AND reminderMinute IS NOT NULL ORDER BY dueDay, reminderMinute""")
+    fun reminders(scope: String): Flow<List<ChatTaskEntity>>
+
+    @Query("""UPDATE chat_tasks SET reminderMinute = NULL WHERE ownerScope = :scope
+        AND done = 0 AND dueDay = :day AND reminderMinute = :minute""")
+    suspend fun consumeReminders(scope: String, day: Long, minute: Int): Int
 
     // ===== Conversations =====
     @Query("SELECT * FROM conversations WHERE ownerScope = :ownerScope ORDER BY updatedAt DESC")
