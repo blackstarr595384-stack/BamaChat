@@ -199,6 +199,11 @@ fun ChatInputBar(
             ) {
                 if (automationQuickActionsEnabled) {
                     ChatModePicker(selectedExtensionQuickAction, onSelectExtensionQuickAction)
+                    if (selectedExtensionQuickAction == ChatViewModel.ExtensionQuickAction.AUTO &&
+                        selectedImageUri == null && !isListening && !isLoading
+                    ) {
+                        DraftModeHint(inputText, onSelectExtensionQuickAction)
+                    }
                 }
 
                 AnimatedVisibility(

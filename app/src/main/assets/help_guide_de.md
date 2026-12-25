@@ -22,6 +22,7 @@ Im Chat ist BamaFlow dein direkter Arbeitsbereich.
 - **Mikrofon** startet Spracheingabe.
 - **Plus-Menü** öffnet Upload, Kamera und Bildgenerierung.
 - Tippe im Chat auf **Modus**, um zwischen Auto, Research, Code Review und Plan zu wechseln. Die Auswahl bleibt gespeichert. Mit **Auto** kehrst du zur automatischen Auswahl zurück.
+- Im Modus **Auto** kann BamaFlow beim Schreiben einen passenden Modus vorschlagen. Die Erkennung läuft lokal. Tippe auf den Vorschlag, um den Modus auch für spätere Nachrichten zu speichern. Mit **×** blendest du ihn aus. Die Nachricht wird erst beim Senden abgeschickt.
 
 Typische Personas:
 

@@ -40,4 +40,24 @@ class ChatModePickerTest {
             previous = next
         }
     }
+
+    @Test
+    fun draftHintRequiresConsentAndResetsAfterClearing() {
+        val draft = mutableStateOf("fun add() = 42")
+        val selections = mutableListOf<ExtensionQuickAction>()
+        compose.setContent {
+            BamaChatTheme {
+                DraftModeHint(draft.value) { selections.add(it) }
+            }
+        }
+        compose.onNodeWithText("Code Review als Modus speichern").assertIsDisplayed()
+        compose.onNodeWithContentDescription("Vorschlag ausblenden").performClick()
+        compose.runOnIdle { draft.value += " + 1" }
+        compose.onNodeWithText("Code Review als Modus speichern").assertDoesNotExist()
+        compose.runOnIdle { draft.value = "" }
+        compose.runOnIdle { draft.value = "Erstelle einen Plan" }
+        compose.runOnIdle { assertEquals(0, selections.size) }
+        compose.onNodeWithText("Plan als Modus speichern").performClick()
+        compose.runOnIdle { assertEquals(listOf(ExtensionQuickAction.PLAN), selections) }
+    }
 }
