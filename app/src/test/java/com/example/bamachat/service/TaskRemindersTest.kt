@@ -22,9 +22,10 @@ import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [33], application = Application::class)
+@Config(application = Application::class)
 class TaskRemindersTest {
-    @Test fun onlyActiveOwnerReceivesOnePrivateNoticeForDueTasks() = runBlocking {
+    @Test(timeout = 60_000)
+    fun onlyActiveOwnerReceivesOnePrivateNoticeForDueTasks() = runBlocking {
         val app = RuntimeEnvironment.getApplication()
         shadowOf(app).grantPermissions(Manifest.permission.POST_NOTIFICATIONS)
         val manager = app.getSystemService(NotificationManager::class.java)
