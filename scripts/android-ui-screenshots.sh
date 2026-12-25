@@ -10,7 +10,7 @@ fi
 
 settings_test=com.example.bamachat.ui.screen.SettingsNavigationDeviceTest
 navigation_test="$settings_test#chatAndSettingsNavigationRemainsStableAcrossAllEntrypoints"
-standard_tests="com.example.bamachat.AppScreenshotCaptureTest,com.example.bamachat.ui.screen.ChatProviderSwitcherTest#legacyChatProviderStatusNamesStandardExactlyOnce,com.example.bamachat.ui.component.BamaChatBottomNavTest#settingsDestinationUsesFullAccessibleNameAndRemainsSelectable,$navigation_test"
+standard_tests="com.example.bamachat.AppScreenshotCaptureTest,com.example.bamachat.ui.screen.ChatProviderSwitcherTest#legacyChatProviderStatusNamesStandardExactlyOnce,com.example.bamachat.ui.component.BamaChatBottomNavTest#settingsDestinationUsesFullAccessibleNameAndRemainsSelectable,$navigation_test,com.example.bamachat.ui.screen.ChatRecapDialogTest"
 narrow_tests="$settings_test#billingActionsStayReadableOnNarrowDisplay,$navigation_test,com.example.bamachat.ui.component.ChatModePickerTest"
 screenshot_dir=/sdcard/Download/bamachat-screenshots
 
