@@ -7,6 +7,7 @@ on:
       - "app/src/**"
       - ".github/workflows/ui-screenshots.yml"
       - "scripts/android-ui-screenshots.sh"
+      - "scripts/test-android-ui-restore.sh"
 
 jobs:
   capture:
@@ -16,6 +17,9 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v7
+
+      - name: Test display restoration without an emulator
+        run: bash scripts/test-android-ui-restore.sh
 
       - name: Enable KVM for Android emulator
         run: |
