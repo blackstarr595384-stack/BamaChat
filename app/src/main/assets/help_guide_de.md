@@ -21,7 +21,7 @@ Im Chat ist BamaFlow dein direkter Arbeitsbereich.
 - **Nachricht** ist dein normaler Prompt.
 - **Mikrofon** startet Spracheingabe.
 - **Plus-Menü** öffnet Upload, Kamera und Bildgenerierung.
-- **Schnellaktionen** wie Auto, Research, Code Review oder Plan geben der Antwort einen Arbeitsmodus.
+- Tippe im Chat auf **Modus**, um zwischen Auto, Research, Code Review und Plan zu wechseln. Die Auswahl bleibt gespeichert. Mit **Auto** kehrst du zur automatischen Auswahl zurück.
 
 Typische Personas:
 
