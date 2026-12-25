@@ -22,14 +22,14 @@ import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
-@Config(application = Application::class)
+@Config(sdk = [33], application = Application::class)
 class TaskRemindersTest {
     @Test
     fun onlyActiveOwnerReceivesOnePrivateNoticeForDueTasks() = runBlocking {
         kotlinx.coroutines.withTimeout(60_000L) {
             val app = RuntimeEnvironment.getApplication()
             shadowOf(app).grantPermissions(Manifest.permission.POST_NOTIFICATIONS)
-            val manager = app.getSystemService(NotificationManager::class.java)
+            val manager = app.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
             val db = Room.inMemoryDatabaseBuilder(app, ChatDatabase::class.java).allowMainThreadQueries().build()
             try {
                 val dao = db.chatDao()
