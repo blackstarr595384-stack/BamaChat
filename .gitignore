@@ -72,3 +72,4 @@ USER.md
 openclaw-workspace-state.json
 memory/
 release-artifacts/
+/artifacts/

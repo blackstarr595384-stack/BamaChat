@@ -6,6 +6,7 @@ on:
     paths:
       - "app/src/**"
       - ".github/workflows/ui-screenshots.yml"
+      - "scripts/android-ui-screenshots.sh"
 
 jobs:
   capture:
@@ -31,7 +32,7 @@ jobs:
       - name: Set up Gradle cache
         uses: gradle/actions/setup-gradle@v5
 
-      - name: Run screenshot instrumentation test
+      - name: Run standard and narrow UI tests
         uses: ReactiveCircus/android-emulator-runner@v2
         with:
           api-level: 34
@@ -42,8 +43,7 @@ jobs:
           disable-linux-hw-accel: false
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot -camera-back none -skip-adb-auth -no-metrics
-          script: |
-            set +e; chmod +x ./gradlew; ./gradlew app:assembleDebug app:assembleDebugAndroidTest --stacktrace --info; BUILD_EXIT=$?; adb shell rm -rf /sdcard/Download/bamachat-screenshots || true; ./gradlew app:connectedDebugAndroidTest '-Pandroid.testInstrumentationRunnerArguments.class=com.example.bamachat.AppScreenshotCaptureTest,com.example.bamachat.ui.screen.ChatProviderSwitcherTest#legacyChatProviderStatusNamesStandardExactlyOnce,com.example.bamachat.ui.component.BamaChatBottomNavTest#settingsDestinationUsesFullAccessibleNameAndRemainsSelectable,com.example.bamachat.ui.screen.SettingsNavigationDeviceTest#chatAndSettingsNavigationRemainsStableAcrossAllEntrypoints' --stacktrace --info; TEST_EXIT=$?; mkdir -p artifacts; adb pull /sdcard/Download/bamachat-screenshots artifacts/screenshots; PULL_EXIT=$?; adb logcat -d > artifacts/logcat.txt || true; if [ "$BUILD_EXIT" -ne 0 ] || [ "$TEST_EXIT" -ne 0 ] || [ "$PULL_EXIT" -ne 0 ]; then exit 1; fi
+          script: bash scripts/android-ui-screenshots.sh
 
       - name: Upload screenshots artifact
         if: always()
@@ -60,6 +60,6 @@ jobs:
           name: ui-screenshots-debug
           path: |
             artifacts/logcat.txt
-            app/build/reports/**
-            app/build/outputs/androidTest-results/**
+            artifacts/standard/**
+            artifacts/narrow/**
           if-no-files-found: warn
