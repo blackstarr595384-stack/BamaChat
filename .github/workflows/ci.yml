@@ -30,6 +30,11 @@ jobs:
       - name: Run Lint
         run: ./gradlew lintDebug
 
+      - name: Review Room schema changes
+        run: |
+          schema=com.example.bamachat.data.local.ChatDatabase
+          diff -u "app/schemas-current/$schema/11.json" "app/build/roomSchemas/$schema/12.json" || test $? -eq 1
+
       - name: Run Unit Tests
         run: ./gradlew testDebugUnitTest :sharedCore:test
 
@@ -38,11 +43,6 @@ jobs:
 
       # This workflow verifies compilation without a Firebase client configuration.
       # Its APK must not be distributed: normal startup requires Firebase.
-      - name: Review Room schema changes
-        run: |
-          schema=com.example.bamachat.data.local.ChatDatabase
-          diff -u "app/schemas-current/$schema/11.json" "app/build/roomSchemas/$schema/12.json" || test $? -eq 1
-
       - name: Explain build-only APK
         shell: bash
         run: |
