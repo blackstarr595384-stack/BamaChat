@@ -202,19 +202,20 @@ Desktop Streaming (Stage 8):
 .\gradlew.bat :app:connectedDebugAndroidTest
 ```
 
-Der CI-Workflow `.github/workflows/ui-screenshots.yml` führt fünf UI-Tests bei Standardgröße aus:
+Der CI-Workflow `.github/workflows/ui-screenshots.yml` führt sechs UI-Tests bei Standardgröße aus:
 
 - `AppScreenshotCaptureTest#captureCoreScreens`
 - `ChatProviderSwitcherTest#legacyChatProviderStatusNamesStandardExactlyOnce`
 - `BamaChatBottomNavTest#settingsDestinationUsesFullAccessibleNameAndRemainsSelectable`
 - `SettingsNavigationDeviceTest#chatAndSettingsNavigationRemainsStableAcrossAllEntrypoints`
 - `ChatRecapDialogTest#onlyInsertsAfterTapAndOmitsSystemMessages`
+- `ChatRecapDialogTest#taskStatusAndSourceRespectDraftGuard`
 
 Anschließend laufen `SettingsNavigationDeviceTest#billingActionsStayReadableOnNarrowDisplay`, beide Tests aus `ChatModePickerTest` und `SettingsNavigationDeviceTest#chatAndSettingsNavigationRemainsStableAcrossAllEntrypoints` auf demselben Android-14-Emulator bei 320 dp und Schriftfaktor 1,45. Der Navigationstest prüft Chat-/Einstellungswechsel über Bottom-Navigation und Chat-Menü, die Voice-/Audio-Unterseite, System-Zurück und wiederholte Wechsel bei ruhendem Sprachmodus.
 
 Mit genau einem verbundenen Android-14-Testemulator und `adb` im PATH lässt sich der CI-Ablauf aus dem Repository-Stamm über `bash scripts/android-ui-screenshots.sh` lokal ausführen. Unter Windows Git Bash verwenden. Das Skript berechnet die Pixelbreite aus der aktiven Dichte, behält die Höhe bei und stellt den ursprünglichen Größen-Override und Schriftfaktor auch bei Testfehlern sowie bei HUP, INT und TERM wieder her. Wenn der Schriftfaktor vorher fehlte, gilt auch der von Android gespeicherte Standardwert 1,0 als wiederhergestellt. Alle vier schmalen Tests bestätigen Breite und Schriftfaktor aus der Activity-Konfiguration. Der Logcat-Tag `SettingsNavigationTest` protokolliert die gemessenen Werte.
 
-Im Artefakt `ui-screenshots-debug` sind fünf Ergebnisse unter `standard` und vier unter `narrow` zu prüfen. Lokale Läufe schreiben dieselben Berichte nach `artifacts/`. `ui-screenshots` enthält die Aufnahmen vom Standardlauf.
+Im Artefakt `ui-screenshots-debug` sind sechs Ergebnisse unter `standard` und vier unter `narrow` zu prüfen. Lokale Läufe schreiben dieselben Berichte nach `artifacts/`. `ui-screenshots` enthält die Aufnahmen vom Standardlauf.
 
 ## 6.1 Live-Web-Proxy (Firebase Functions)
 Function-Code liegt unter `functions/` (`index.js`, `package.json`).

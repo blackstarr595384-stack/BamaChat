@@ -30,6 +30,11 @@ jobs:
       - name: Run Lint
         run: ./gradlew lintDebug
 
+      - name: Verify exported Room schema
+        run: |
+          schema=com.example.bamachat.data.local.ChatDatabase
+          diff -u "app/schemas-current/$schema/12.json" "app/build/roomSchemas/$schema/12.json"
+
       - name: Run Unit Tests
         run: ./gradlew testDebugUnitTest :sharedCore:test
 

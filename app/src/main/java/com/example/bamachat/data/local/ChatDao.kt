@@ -39,6 +39,19 @@ data class LegacyScopeClaimResult(
 
 @Dao
 interface ChatDao {
+    @Query("SELECT * FROM chat_tasks WHERE ownerScope = :scope ORDER BY done, createdAt DESC, text")
+    fun observeTasks(scope: String): Flow<List<ChatTaskEntity>>
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun insertTask(task: ChatTaskEntity)
+
+    @Query("UPDATE chat_tasks SET done = :done WHERE ownerScope = :scope AND conversationId = :id AND text = :text")
+    suspend fun setTaskDone(scope: String, id: String, text: String, done: Boolean)
+
+    @Query("DELETE FROM chat_tasks WHERE ownerScope = :scope AND conversationId = :id AND text = :text")
+    suspend fun removeTask(scope: String, id: String, text: String)
+
+
     // ===== Conversations =====
     @Query("SELECT * FROM conversations WHERE ownerScope = :ownerScope ORDER BY updatedAt DESC")
     fun getConversationsForScope(ownerScope: String): Flow<List<ConversationEntity>>

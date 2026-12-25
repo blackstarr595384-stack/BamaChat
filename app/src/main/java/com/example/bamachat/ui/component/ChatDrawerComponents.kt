@@ -180,6 +180,20 @@ fun ConversationRow(
     onDelete: () -> Unit
 ) {
     var menuExpanded by remember { mutableStateOf(false) }
+    var confirmDelete by remember(conv.id, conv.ownerScope) { mutableStateOf(false) }
+    if (confirmDelete) {
+        AlertDialog(
+            onDismissRequest = { confirmDelete = false },
+            title = { Text("Chat löschen?") },
+            text = { Text("„${conv.title.take(80)}“ und alle dazu gespeicherten Aufgaben werden gelöscht.") },
+            confirmButton = {
+                TextButton(onClick = { confirmDelete = false; onDelete() }) { Text("Löschen") }
+            },
+            dismissButton = {
+                TextButton(onClick = { confirmDelete = false }) { Text("Abbrechen") }
+            }
+        )
+    }
     val rowCorner = (14f * cornerRoundnessScale).coerceIn(10f, 24f).dp
     val rowShadowBase = if (isActive) 10f else 2f
     val rowShadow = (rowShadowBase * shadowIntensityScale).coerceIn(1.2f, 20f).dp
@@ -237,7 +251,7 @@ fun ConversationRow(
                     DropdownMenuItem(
                         text = { Text("Löschen") },
                         leadingIcon = { Icon(Icons.Default.Delete, null) },
-                        onClick = { onDelete(); menuExpanded = false }
+                        onClick = { menuExpanded = false; confirmDelete = true }
                     )
                 }
             }

@@ -465,12 +465,13 @@ Hinweis: Für echte Ausführung ist ein verbundenes Gerät/Emulator + `adb` nöt
 ## UI-Screenshot-Workflow (GitHub Actions)
 - Workflow:
   - `.github/workflows/ui-screenshots.yml`
-- Fünf ausgewählte UI-Tests bei Standardgröße:
+- Sechs ausgewählte UI-Tests bei Standardgröße:
   - `AppScreenshotCaptureTest#captureCoreScreens`: Home-Hub, Chat-Kachel und Screenshots.
   - `ChatProviderSwitcherTest#legacyChatProviderStatusNamesStandardExactlyOnce`: eindeutige Provider-Beschriftung.
   - `BamaChatBottomNavTest#settingsDestinationUsesFullAccessibleNameAndRemainsSelectable`: zugängliche Einstellungsnavigation.
   - `SettingsNavigationDeviceTest#chatAndSettingsNavigationRemainsStableAcrossAllEntrypoints`: Chat-/Einstellungswechsel über Bottom-Navigation und Chat-Menü, Voice-/Audio-Unterseite, Zurück-Navigation und ruhender Sprachmodus.
   - `ChatRecapDialogTest#onlyInsertsAfterTapAndOmitsSystemMessages` prüft das Ausblenden von Systemnachrichten und die Übernahme per Tipp.
+  - `ChatRecapDialogTest#taskStatusAndSourceRespectDraftGuard` prüft Statuswechsel und die Navigation zum Quellchat.
 - Derselbe Android-14-Emulator führt anschließend `billingActionsStayReadableOnNarrowDisplay`, `modesExplainAndUpdateSelection`, `draftHintRequiresConsentAndResetsAfterClearing` und `chatAndSettingsNavigationRemainsStableAcrossAllEntrypoints` bei 320 dp und Schriftfaktor 1,45 aus. Alle vier Tests prüfen die wirksame Konfiguration. Der Testlauf stellt die vorherigen Einstellungen auch bei Fehlern und behandelten Abbruchsignalen wieder her. Wenn der Schriftfaktor vorher fehlte, gilt auch der von Android gespeicherte Standardwert 1,0 als wiederhergestellt.
 - Start:
   - Automatisch bei Pull Requests mit Änderungen unter `app/src/**`, am Workflow oder an einem der beiden UI-Skripte.
@@ -478,7 +479,7 @@ Hinweis: Für echte Ausführung ist ein verbundenes Gerät/Emulator + `adb` nöt
   - GitHub → `Actions` → `UI Screenshots` → `Run workflow`
 - Ergebnis:
   - Artifact `ui-screenshots` mit PNGs für Home-Hub und Chat.
-  - Artifact `ui-screenshots-debug` mit Logs und getrennten Testberichten. Unter `standard` stehen fünf Ergebnisse und unter `narrow` vier.
+  - Artifact `ui-screenshots-debug` mit Logs und getrennten Testberichten. Unter `standard` stehen sechs Ergebnisse und unter `narrow` vier.
 
 ## Dokumentation für Entwickler
 Die komplette technische Entwickleranleitung ist hier:
