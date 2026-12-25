@@ -33,17 +33,22 @@ class ChatLegacyMigrationChainTest {
     }
 
     @Test
-    fun reconstructedVersionSevenFixtureMigratesToSchemaEleven() = runBlocking {
+    fun versionElevenAddsEmptyTasksAndPreservesChats() = runBlocking {
+        assertLegacyFixtureMigrates(11)
+    }
+
+    @Test
+    fun reconstructedVersionSevenFixtureMigratesToSchemaTwelve() = runBlocking {
         assertLegacyFixtureMigrates(7)
     }
 
     @Test
-    fun versionTenKnowledgeFixtureMigratesToSchemaEleven() = runBlocking {
+    fun versionTenKnowledgeFixtureMigratesToSchemaTwelve() = runBlocking {
         createFixture(10)
 
         val database = openMigratedDatabase()
         val sqlite = database.openHelper.writableDatabase
-        assertEquals(11, sqlite.version)
+        assertEquals(12, sqlite.version)
         assertEquals(0, rowCount(sqlite, "PRAGMA foreign_key_check"))
         assertEquals(
             ChatOwnerScope.LEGACY_UNCLASSIFIED,
@@ -116,10 +121,11 @@ class ChatLegacyMigrationChainTest {
     private fun createVersionTenKnowledgeOnlyFixture() {
         createFixture(10)
         val current = Room.databaseBuilder(context, ChatDatabase::class.java, DATABASE_NAME)
-            .addMigrations(ChatDatabase.MIGRATION_10_11)
+            .addMigrations(ChatDatabase.MIGRATION_10_11, ChatDatabase.MIGRATION_11_12)
             .allowMainThreadQueries()
             .build()
         val db = current.openHelper.writableDatabase
+        db.execSQL("DROP TABLE chat_tasks")
         db.execSQL("DELETE FROM chat_messages")
         db.execSQL("DELETE FROM conversations")
         db.execSQL("PRAGMA foreign_keys = OFF")
@@ -133,8 +139,10 @@ class ChatLegacyMigrationChainTest {
 
         val database = openMigratedDatabase()
         val sqlite = database.openHelper.writableDatabase
-        assertEquals(11, sqlite.version)
+        assertEquals(12, sqlite.version)
         assertFinalConversationMessageSchema(sqlite)
+        assertEquals(0L, scalarLong(sqlite, "SELECT COUNT(*) FROM chat_tasks"))
+        assertTrue(indexExists(sqlite, "index_chat_tasks_ownerScope"))
         assertEquals(1L, scalarLong(sqlite, "SELECT COUNT(*) FROM conversations"))
         assertEquals(1L, scalarLong(sqlite, "SELECT COUNT(*) FROM chat_messages"))
         assertEquals(1L, scalarLong(sqlite, "SELECT COUNT(*) FROM knowledge_chunks"))
@@ -172,6 +180,7 @@ class ChatLegacyMigrationChainTest {
             .allowMainThreadQueries()
             .build()
         val db = current.openHelper.writableDatabase
+        db.execSQL("DROP TABLE chat_tasks")
         db.execSQL(
             "INSERT INTO conversations(id,title,createdAt,updatedAt,personaName,ownerScope) " +
                 "VALUES('legacy-conversation','Legacy',1,2,'ASSISTANT',?)",
@@ -278,7 +287,7 @@ class ChatLegacyMigrationChainTest {
                 ChatDatabase.MIGRATION_7_8,
                 ChatDatabase.MIGRATION_8_9,
                 ChatDatabase.MIGRATION_9_10,
-                ChatDatabase.MIGRATION_10_11
+                ChatDatabase.MIGRATION_10_11, ChatDatabase.MIGRATION_11_12
             )
             .allowMainThreadQueries()
             .build()

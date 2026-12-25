@@ -1,6 +1,7 @@
 package com.example.bamachat.data.repository
 
 import com.example.bamachat.data.local.ChatDao
+import com.example.bamachat.data.local.ChatTaskEntity
 import com.example.bamachat.data.local.ChatMessageEntity
 import com.example.bamachat.data.local.ChatMessageFtsEntity
 import com.example.bamachat.data.local.ChatOwnerScope
@@ -27,6 +28,20 @@ import kotlinx.coroutines.flow.map
  */
 class ChatRepository(private val chatDao: ChatDao) {
     private val gson = Gson()
+
+    fun observeTasks(scope: String) = chatDao.observeTasks(readableScope(scope))
+
+    suspend fun saveTask(scope: String, id: String, text: String) {
+        require(text.isNotBlank() && text.length <= 160)
+        chatDao.insertTask(ChatTaskEntity(id, writableScope(scope), text.trim(), System.currentTimeMillis()))
+    }
+
+    suspend fun setTaskDone(scope: String, id: String, text: String, done: Boolean) =
+        chatDao.setTaskDone(writableScope(scope), id, text, done)
+
+    suspend fun removeTask(scope: String, id: String, text: String) =
+        chatDao.removeTask(writableScope(scope), id, text)
+
 
     // ===== Conversations =====
     fun getAllConversations(ownerScope: String): Flow<List<ConversationEntity>> =

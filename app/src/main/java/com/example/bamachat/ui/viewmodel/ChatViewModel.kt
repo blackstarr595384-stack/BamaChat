@@ -605,6 +605,41 @@ class ChatViewModel @Inject constructor(
         }
     }
 
+    val taskOwnerScope = conversationService.activeOwnerScope
+
+    fun observeTasks(owner: String) = repo.observeTasks(owner)
+
+    private fun changeTask(owner: String, action: suspend () -> Unit) {
+        viewModelScope.launch {
+            if (!conversationService.hasWritableSession() || taskOwnerScope.value != owner) return@launch
+            try {
+                action()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                if (taskOwnerScope.value == owner) {
+                    _errorMessage.value = "Aufgabe konnte nicht geändert werden. Ist der Chat noch verfügbar?"
+                }
+            }
+        }
+    }
+
+    fun saveTask(owner: String, id: String, text: String) = changeTask(owner) {
+        if (id == _currentConversationId.value) repo.saveTask(owner, id, text)
+    }
+
+    fun setTaskDone(owner: String, id: String, text: String, done: Boolean) =
+        changeTask(owner) { repo.setTaskDone(owner, id, text, done) }
+
+    fun removeTask(owner: String, id: String, text: String) =
+        changeTask(owner) { repo.removeTask(owner, id, text) }
+
+    fun openTaskChat(owner: String, id: String) {
+        if (conversationService.hasWritableSession() && taskOwnerScope.value == owner &&
+            _conversations.value.any { it.id == id && it.ownerScope == owner }
+        ) switchConversation(id)
+    }
+
     fun switchConversation(id: String) {
         val ownerScope = conversationService.currentOwnerScope()
         _currentConversationId.value = id

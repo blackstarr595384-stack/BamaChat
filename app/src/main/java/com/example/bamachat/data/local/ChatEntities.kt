@@ -176,3 +176,22 @@ data class ChatMessageFtsEntity(
     @ColumnInfo(name = "timestamp")
     val timestamp: Long
 )
+
+@Entity(
+    tableName = "chat_tasks",
+    primaryKeys = ["conversationId", "ownerScope", "text"],
+    foreignKeys = [ForeignKey(
+        entity = ConversationEntity::class,
+        parentColumns = ["id", "ownerScope"],
+        childColumns = ["conversationId", "ownerScope"],
+        onDelete = ForeignKey.CASCADE
+    )],
+    indices = [Index(value = ["ownerScope"])]
+)
+data class ChatTaskEntity(
+    val conversationId: String,
+    val ownerScope: String,
+    val text: String,
+    val createdAt: Long,
+    val done: Boolean = false
+)

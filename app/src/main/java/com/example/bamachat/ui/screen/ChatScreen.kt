@@ -78,6 +78,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.example.bamachat.data.model.ChatMessage
+import com.example.bamachat.data.local.ChatOwnerScope
 import com.example.bamachat.shared.core.RecapTurn
 import com.example.bamachat.shared.core.buildChatRecap
 import com.example.bamachat.ui.component.ChatBubble
@@ -567,6 +568,43 @@ fun ChatScreen(
         )
     }
 
+    val owner by viewModel.taskOwnerScope.collectAsStateWithLifecycle()
+    var showTasks by remember(owner) { mutableStateOf(false) }
+    var showRecap by remember(owner, currentConvId) { mutableStateOf(false) }
+    val activeChat = conversations.firstOrNull { it.id == currentConvId && it.ownerScope == owner }
+    if ((showTasks || showRecap) && ChatOwnerScope.isWritable(owner)) {
+        key(owner) {
+            val tasks by remember(owner) { viewModel.observeTasks(owner) }
+                .collectAsStateWithLifecycle(initialValue = emptyList())
+            if (showTasks) {
+                PersonalTasksDialog(
+                    tasks = tasks,
+                    titles = conversations.filter { it.ownerScope == owner }.associate { it.id to it.title },
+                    currentId = currentConvId,
+                    canSwitch = inputText.isBlank() && selectedImageUri == null && !isLoading && !isStreaming,
+                    onDone = { task, done -> viewModel.setTaskDone(owner, task.conversationId, task.text, done) },
+                    onRemove = { viewModel.removeTask(owner, it.conversationId, it.text) },
+                    onOpen = {
+                        if (it != currentConvId) viewModel.openTaskChat(owner, it)
+                        showTasks = false
+                    },
+                    onClose = { showTasks = false }
+                )
+            } else if (activeChat != null) {
+                ChatRecapDialog(
+                    messages = messages,
+                    savedTasks = tasks.filter { it.conversationId == activeChat.id }.map { it.text }.toSet(),
+                    onSave = { viewModel.saveTask(owner, activeChat.id, it) },
+                    onClose = { showRecap = false },
+                    onInsert = { prompt ->
+                        inputText = if (inputText.isBlank()) prompt else "$inputText\n$prompt"
+                        showRecap = false
+                    }
+                )
+            }
+        }
+    }
+
     val filteredConversations = remember(conversations, chatWorkspaceName, workspaceChatFilterEnabled) {
         viewModel.getConversationsForWorkspace(
             activeWorkspaceName = chatWorkspaceName,
@@ -600,6 +638,8 @@ fun ChatScreen(
         }
     ) {
         ChatContent(
+            onShowRecap = { if (activeChat != null) showRecap = true },
+            onShowTasks = { showTasks = true },
             messages = messages,
             isLoading = isLoading,
             isStreaming = isStreaming,
@@ -1132,6 +1172,8 @@ private fun LockScreen(primaryColorInt: Int, onUnlock: () -> Unit) {
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 private fun ChatContent(
+    onShowRecap: () -> Unit,
+    onShowTasks: () -> Unit,
     messages: List<ChatMessage>,
     isLoading: Boolean,
     isStreaming: Boolean,
@@ -1376,19 +1418,6 @@ private fun ChatContent(
     )
     val chatListBottomPadding = 18.dp
     var topMenuExpanded by remember { mutableStateOf(false) }
-    var showRecap by remember(messages.firstOrNull()?.id) { mutableStateOf(false) }
-    if (showRecap) {
-        ChatRecapDialog(
-            messages = messages,
-            onClose = { showRecap = false },
-            onInsert = { prompt ->
-                onInputChange(if (inputText.isBlank()) prompt else "$inputText\n$prompt")
-                showRecap = false
-            }
-        )
-    }
-
-
     Box(modifier = Modifier.fillMaxSize().background(backgroundGradient)) {
         Scaffold(
             snackbarHost = { SnackbarHost(snackbarHostState) },
@@ -1531,7 +1560,15 @@ private fun ChatContent(
                                                 enabled = messages.isNotEmpty(),
                                                 onClick = {
                                                     topMenuExpanded = false
-                                                    showRecap = true
+                                                    onShowRecap()
+                                                }
+                                            )
+                                            DropdownMenuItem(
+                                                text = { Text("Meine Aufgaben") },
+                                                leadingIcon = { Icon(Icons.Default.Check, null) },
+                                                onClick = {
+                                                    topMenuExpanded = false
+                                                    onShowTasks()
                                                 }
                                             )
                                             DropdownMenuItem(
@@ -1871,7 +1908,9 @@ private suspend fun LazyListState.scrollToNewestItem(
 internal fun ChatRecapDialog(
     messages: List<ChatMessage>,
     onClose: () -> Unit,
-    onInsert: (String) -> Unit
+    onInsert: (String) -> Unit,
+    savedTasks: Set<String> = emptySet(),
+    onSave: ((String) -> Unit)? = null
 ) {
     val recap = remember(messages) {
         buildChatRecap(messages.takeLast(40)
@@ -1897,7 +1936,16 @@ internal fun ChatRecapDialog(
                     }
                     Text("Mögliche Aufgaben", style = MaterialTheme.typography.titleMedium)
                     if (recap.tasks.isEmpty()) Text("Keine eindeutigen Aufgaben erkannt.")
-                    recap.tasks.forEach { Text("• $it") }
+                    recap.tasks.forEach { task ->
+                        Text("• $task")
+                        if (onSave != null) {
+                            if (task in savedTasks) {
+                                Text("Bereits gespeichert", style = MaterialTheme.typography.bodySmall)
+                            } else {
+                                OutlinedButton(onClick = { onSave(task) }) { Text("Aufgabe speichern") }
+                            }
+                        }
+                    }
                     Text("Weitermachen", style = MaterialTheme.typography.titleMedium)
                     Text("Tippen fügt die Frage an deinen Entwurf an. Du entscheidest, wann du sendest.")
                     recap.prompts.forEach { prompt ->

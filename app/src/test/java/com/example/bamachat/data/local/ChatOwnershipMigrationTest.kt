@@ -34,7 +34,7 @@ class ChatOwnershipMigrationTest {
     fun roomMigratesReconstructedVersionNineDatabaseAndLegacyClaimSurvivesReopen() = runBlocking {
         createCompleteVersionNineDatabase()
 
-        val migrated = openVersionElevenDatabase()
+        val migrated = openCurrentDatabase()
         val sqlite = migrated.openHelper.writableDatabase
         assertEquals(0, rowCount(sqlite, "PRAGMA foreign_key_check"))
         assertTrue(indexExists(sqlite, "index_conversations_ownerScope"))
@@ -46,7 +46,7 @@ class ChatOwnershipMigrationTest {
         assertLegacyRowsAndFts(sqlite)
         migrated.close()
 
-        val reopened = openVersionElevenDatabase()
+        val reopened = openCurrentDatabase()
         assertLegacyRowsAndFts(reopened.openHelper.writableDatabase)
         val claim = RoomLegacyScopeClaimer(reopened).claim("uid-migration")
         val accountScope = ChatOwnerScope.account("uid-migration")
@@ -59,7 +59,7 @@ class ChatOwnershipMigrationTest {
         assertEquals(1, ChatRepository(reopened.chatDao()).searchMessages("legacy", accountScope).size)
         reopened.close()
 
-        val claimedReopen = openVersionElevenDatabase()
+        val claimedReopen = openCurrentDatabase()
         assertEquals(0, claimedReopen.chatDao().countConversationsForScope(ChatOwnerScope.LEGACY_UNCLASSIFIED))
         assertEquals(1, claimedReopen.chatDao().countConversationsForScope(accountScope))
         assertEquals(0, rowCount(claimedReopen.openHelper.writableDatabase, "PRAGMA foreign_key_check"))
@@ -72,6 +72,7 @@ class ChatOwnershipMigrationTest {
             .allowMainThreadQueries()
             .build()
         val db = current.openHelper.writableDatabase
+        db.execSQL("DROP TABLE chat_tasks")
         db.execSQL(
             "INSERT INTO conversations(id, title, createdAt, updatedAt, personaName, ownerScope) VALUES (?, ?, ?, ?, ?, ?)",
             arrayOf<Any?>("legacy-conversation", "Legacy", 1L, 2L, "Bama", ChatOwnerScope.LEGACY_UNCLASSIFIED)
@@ -113,9 +114,9 @@ class ChatOwnershipMigrationTest {
         current.close()
     }
 
-    private fun openVersionElevenDatabase(): ChatDatabase =
+    private fun openCurrentDatabase(): ChatDatabase =
         Room.databaseBuilder(context, ChatDatabase::class.java, DATABASE_NAME)
-            .addMigrations(ChatDatabase.MIGRATION_9_10, ChatDatabase.MIGRATION_10_11)
+            .addMigrations(ChatDatabase.MIGRATION_9_10, ChatDatabase.MIGRATION_10_11, ChatDatabase.MIGRATION_11_12)
             .allowMainThreadQueries()
             .build()
             .also { it.openHelper.writableDatabase }

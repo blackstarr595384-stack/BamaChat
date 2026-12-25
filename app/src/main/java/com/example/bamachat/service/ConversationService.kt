@@ -19,6 +19,8 @@ class ConversationService(
     private val scopeStore: ChatSessionScopeStore,
     private val workspaceStore: ConversationWorkspaceStore
 ) {
+    val activeOwnerScope get() = scopeStore.activeScope
+
     @OptIn(ExperimentalCoroutinesApi::class)
     fun getAllConversations(): Flow<List<ConversationEntity>> =
         scopeStore.activeScope.flatMapLatest { ownerScope ->
