@@ -582,6 +582,7 @@ fun ChatScreen(
                     titles = conversations.filter { it.ownerScope == owner }.associate { it.id to it.title },
                     currentId = currentConvId,
                     canSwitch = inputText.isBlank() && selectedImageUri == null && !isLoading && !isStreaming,
+                    onPlan = viewModel::planTask,
                     onDone = { task, done -> viewModel.setTaskDone(owner, task.conversationId, task.text, done) },
                     onRemove = { viewModel.removeTask(owner, it.conversationId, it.text) },
                     onOpen = {

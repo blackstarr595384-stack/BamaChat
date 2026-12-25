@@ -634,6 +634,9 @@ class ChatViewModel @Inject constructor(
     fun removeTask(owner: String, id: String, text: String) =
         changeTask(owner) { repo.removeTask(owner, id, text) }
 
+    fun planTask(task: com.example.bamachat.data.local.ChatTaskEntity) =
+        changeTask(task.ownerScope) { repo.planTask(task) }
+
     fun openTaskChat(owner: String, id: String) {
         if (conversationService.hasWritableSession() && taskOwnerScope.value == owner &&
             _conversations.value.any { it.id == id && it.ownerScope == owner }

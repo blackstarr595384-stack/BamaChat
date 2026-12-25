@@ -193,5 +193,8 @@ data class ChatTaskEntity(
     val ownerScope: String,
     val text: String,
     val createdAt: Long,
-    val done: Boolean = false
+    val done: Boolean = false,
+    @ColumnInfo(defaultValue = "1") val priority: Int = 1,
+    val dueDay: Long? = null,
+    val reminderMinute: Int? = null
 )
