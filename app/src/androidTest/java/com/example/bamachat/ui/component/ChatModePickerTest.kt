@@ -8,6 +8,7 @@ import androidx.test.platform.app.InstrumentationRegistry
 import com.example.bamachat.ui.theme.BamaChatTheme
 import com.example.bamachat.ui.viewmodel.ChatViewModel.ExtensionQuickAction
 import org.junit.Assert.assertEquals
+import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 
@@ -15,13 +16,17 @@ class ChatModePickerTest {
     @get:Rule
     val compose = createAndroidComposeRule<ComponentActivity>()
 
-    @Test
-    fun modesExplainAndUpdateSelection() {
+    @Before
+    fun checkDisplayConfiguration() {
         if (InstrumentationRegistry.getArguments().getString("verifyNarrowDisplay") == "true") {
             val config = compose.activity.resources.configuration
             assertEquals(320, config.screenWidthDp)
             assertEquals(1.45f, config.fontScale, 0f)
         }
+    }
+
+    @Test
+    fun modesExplainAndUpdateSelection() {
         val mode = mutableStateOf(ExtensionQuickAction.AUTO)
         compose.setContent {
             BamaChatTheme {
