@@ -45,8 +45,10 @@ class TaskReminders @Inject constructor(
 
     @OptIn(ExperimentalCoroutinesApi::class)
     fun start() {
+        var previousOwner: String? = null
         sessions.activeScope.flatMapLatest { owner ->
-            notifications.cancel(NOTICE)
+            if (previousOwner != null && previousOwner != owner) notifications.cancel(NOTICE)
+            previousOwner = owner
             if (ChatOwnerScope.isWritable(owner)) dao.reminders(owner) else flowOf(emptyList())
         }.distinctUntilChanged().onEach { refresh() }.retryWhen { _, _ ->
             delay(30_000)
@@ -72,7 +74,7 @@ class TaskReminders @Inject constructor(
             (ChatOwnerScope.isGuest(owner) || auth.currentUid()?.let { ChatOwnerScope.account(it) == owner } == true)
 
     // One device alarm, without account identifiers or task content in the intent.
-    private suspend fun refresh() = lock.withLock {
+    internal suspend fun refresh() = lock.withLock {
         val owner = sessions.currentScope()
         if (!active(owner)) {
             alarms.cancel(wake)

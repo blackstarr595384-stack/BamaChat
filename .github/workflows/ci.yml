@@ -33,7 +33,7 @@ jobs:
       - name: Verify exported Room schema
         run: |
           schema=com.example.bamachat.data.local.ChatDatabase
-          diff -u "app/schemas-current/$schema/12.json" "app/build/roomSchemas/$schema/13.json" || test $? -eq 1
+          diff -u "app/schemas-current/$schema/13.json" "app/build/roomSchemas/$schema/13.json"
 
       - name: Run Unit Tests
         run: ./gradlew testDebugUnitTest :sharedCore:test
