@@ -23,6 +23,7 @@ Im Chat ist BamaFlow dein direkter Arbeitsbereich.
 - **Plus-Menü** öffnet Upload, Kamera und Bildgenerierung.
 - Tippe im Chat auf **Modus**, um zwischen Auto, Research, Code Review und Plan zu wechseln. Die Auswahl bleibt gespeichert. Mit **Auto** kehrst du zur automatischen Auswahl zurück.
 - Im Modus **Auto** kann BamaFlow beim Schreiben einen passenden Modus vorschlagen. Die Erkennung läuft lokal. Tippe auf den Vorschlag, um den Modus auch für spätere Nachrichten zu speichern. Mit **×** blendest du ihn aus. Die Nachricht wird erst beim Senden abgeschickt.
+- Öffne **Mehr → Chat-Rückblick** für eine lokale Kurzfassung, mögliche Aufgaben und Anschlussfragen. Die App berücksichtigt bis zu 40 geladene Nachrichten mit jeweils höchstens 4096 Zeichen. Prüfe, welche Aufgaben noch offen sind. Ein Tipp auf eine Frage ergänzt deinen Entwurf.
 
 Typische Personas:
 

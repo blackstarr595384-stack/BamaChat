@@ -78,6 +78,8 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.example.bamachat.data.model.ChatMessage
+import com.example.bamachat.shared.core.RecapTurn
+import com.example.bamachat.shared.core.buildChatRecap
 import com.example.bamachat.ui.component.ChatBubble
 import com.example.bamachat.ui.component.ChatDesignPreset
 import com.example.bamachat.ui.component.ChatDesignTokens
@@ -1374,6 +1376,18 @@ private fun ChatContent(
     )
     val chatListBottomPadding = 18.dp
     var topMenuExpanded by remember { mutableStateOf(false) }
+    var showRecap by remember(messages.firstOrNull()?.id) { mutableStateOf(false) }
+    if (showRecap) {
+        ChatRecapDialog(
+            messages = messages,
+            onClose = { showRecap = false },
+            onInsert = { prompt ->
+                onInputChange(if (inputText.isBlank()) prompt else "$inputText\n$prompt")
+                showRecap = false
+            }
+        )
+    }
+
 
     Box(modifier = Modifier.fillMaxSize().background(backgroundGradient)) {
         Scaffold(
@@ -1511,6 +1525,15 @@ private fun ChatContent(
                                                     }
                                                 )
                                             }
+                                            DropdownMenuItem(
+                                                text = { Text("Chat-Rückblick") },
+                                                leadingIcon = { Icon(Icons.Default.List, null) },
+                                                enabled = messages.isNotEmpty(),
+                                                onClick = {
+                                                    topMenuExpanded = false
+                                                    showRecap = true
+                                                }
+                                            )
                                             DropdownMenuItem(
                                                 text = { Text("Design: $designName") },
                                                 leadingIcon = { Icon(Icons.Default.Palette, null) },
@@ -1842,4 +1865,49 @@ private suspend fun LazyListState.scrollToNewestItem(
     } else {
         scrollBy(remainingDistancePx.toFloat())
     }
+}
+
+@Composable
+internal fun ChatRecapDialog(
+    messages: List<ChatMessage>,
+    onClose: () -> Unit,
+    onInsert: (String) -> Unit
+) {
+    val recap = remember(messages) {
+        buildChatRecap(messages.takeLast(40)
+            .filter { it.role?.lowercase() !in listOf("system", "tool", "developer") }
+            .map { RecapTurn(it.isUser, it.text) })
+    }
+    AlertDialog(
+        onDismissRequest = onClose,
+        title = { Text("Chat-Rückblick") },
+        text = {
+            Column(
+                modifier = Modifier.verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                Text("Lokale Auszüge aus bis zu 40 zuletzt geladenen Nachrichten.",
+                    style = MaterialTheme.typography.bodySmall)
+                if (recap.highlights.isEmpty()) {
+                    Text("Noch kein geeigneter Text im Verlauf.")
+                } else {
+                    Text("Kurzfassung", style = MaterialTheme.typography.titleMedium)
+                    recap.highlights.forEach {
+                        Text(if (it.fromUser) "Du · ${it.text}" else "BamaFlow · ${it.text}")
+                    }
+                    Text("Mögliche Aufgaben", style = MaterialTheme.typography.titleMedium)
+                    if (recap.tasks.isEmpty()) Text("Keine eindeutigen Aufgaben erkannt.")
+                    recap.tasks.forEach { Text("• $it") }
+                    Text("Weitermachen", style = MaterialTheme.typography.titleMedium)
+                    Text("Tippen fügt die Frage an deinen Entwurf an. Du entscheidest, wann du sendest.")
+                    recap.prompts.forEach { prompt ->
+                        OutlinedButton(onClick = { onInsert(prompt) }, modifier = Modifier.fillMaxWidth()) {
+                            Text(prompt)
+                        }
+                    }
+                }
+            }
+        },
+        confirmButton = { TextButton(onClick = onClose) { Text("Schließen") } }
+    )
 }
