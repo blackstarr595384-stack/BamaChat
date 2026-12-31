@@ -33,22 +33,42 @@ class ChatLegacyMigrationChainTest {
     }
 
     @Test
+    fun versionTwelvePreservesTasksWithoutEnablingNotifications() {
+        val db = Room.databaseBuilder(context, ChatDatabase::class.java, DATABASE_NAME)
+            .allowMainThreadQueries().build()
+        val sqlite = db.openHelper.writableDatabase
+        sqlite.execSQL("INSERT INTO conversations VALUES ('source','Title',1,1,'AI','guest:test')")
+        sqlite.execSQL("DROP TABLE chat_tasks")
+        ChatDatabase.MIGRATION_11_12.migrate(sqlite)
+        sqlite.execSQL("INSERT INTO chat_tasks VALUES ('source','guest:test','Work',1,1)")
+        sqlite.execSQL("PRAGMA user_version = 12")
+        db.close()
+        val upgraded = openMigratedDatabase()
+        try {
+            assertEquals(1L, scalarLong(upgraded.openHelper.writableDatabase,
+                "SELECT COUNT(*) FROM chat_tasks WHERE text='Work' AND done=1 AND priority=1 AND dueDay IS NULL AND reminderMinute IS NULL"))
+        } finally {
+            upgraded.close()
+        }
+    }
+
+    @Test
     fun versionElevenAddsEmptyTasksAndPreservesChats() = runBlocking {
         assertLegacyFixtureMigrates(11)
     }
 
     @Test
-    fun reconstructedVersionSevenFixtureMigratesToSchemaTwelve() = runBlocking {
+    fun reconstructedVersionSevenFixtureMigratesToSchemaThirteen() = runBlocking {
         assertLegacyFixtureMigrates(7)
     }
 
     @Test
-    fun versionTenKnowledgeFixtureMigratesToSchemaTwelve() = runBlocking {
+    fun versionTenKnowledgeFixtureMigratesToSchemaThirteen() = runBlocking {
         createFixture(10)
 
         val database = openMigratedDatabase()
         val sqlite = database.openHelper.writableDatabase
-        assertEquals(12, sqlite.version)
+        assertEquals(13, sqlite.version)
         assertEquals(0, rowCount(sqlite, "PRAGMA foreign_key_check"))
         assertEquals(
             ChatOwnerScope.LEGACY_UNCLASSIFIED,
@@ -121,7 +141,7 @@ class ChatLegacyMigrationChainTest {
     private fun createVersionTenKnowledgeOnlyFixture() {
         createFixture(10)
         val current = Room.databaseBuilder(context, ChatDatabase::class.java, DATABASE_NAME)
-            .addMigrations(ChatDatabase.MIGRATION_10_11, ChatDatabase.MIGRATION_11_12)
+            .addMigrations(ChatDatabase.MIGRATION_10_11, ChatDatabase.MIGRATION_11_12, ChatDatabase.MIGRATION_12_13)
             .allowMainThreadQueries()
             .build()
         val db = current.openHelper.writableDatabase
@@ -139,7 +159,7 @@ class ChatLegacyMigrationChainTest {
 
         val database = openMigratedDatabase()
         val sqlite = database.openHelper.writableDatabase
-        assertEquals(12, sqlite.version)
+        assertEquals(13, sqlite.version)
         assertFinalConversationMessageSchema(sqlite)
         assertEquals(0L, scalarLong(sqlite, "SELECT COUNT(*) FROM chat_tasks"))
         assertTrue(indexExists(sqlite, "index_chat_tasks_ownerScope"))
@@ -287,7 +307,7 @@ class ChatLegacyMigrationChainTest {
                 ChatDatabase.MIGRATION_7_8,
                 ChatDatabase.MIGRATION_8_9,
                 ChatDatabase.MIGRATION_9_10,
-                ChatDatabase.MIGRATION_10_11, ChatDatabase.MIGRATION_11_12
+                ChatDatabase.MIGRATION_10_11, ChatDatabase.MIGRATION_11_12, ChatDatabase.MIGRATION_12_13
             )
             .allowMainThreadQueries()
             .build()

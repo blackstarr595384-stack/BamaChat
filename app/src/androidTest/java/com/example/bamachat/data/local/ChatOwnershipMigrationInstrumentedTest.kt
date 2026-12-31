@@ -85,7 +85,7 @@ class ChatOwnershipMigrationInstrumentedTest {
                     ChatDatabase.MIGRATION_7_8,
                     ChatDatabase.MIGRATION_8_9,
                     ChatDatabase.MIGRATION_9_10,
-                    ChatDatabase.MIGRATION_10_11, ChatDatabase.MIGRATION_11_12
+                    ChatDatabase.MIGRATION_10_11, ChatDatabase.MIGRATION_11_12, ChatDatabase.MIGRATION_12_13
                 )
                 .build()
             try {
@@ -129,7 +129,7 @@ class ChatOwnershipMigrationInstrumentedTest {
         ).close()
 
         val database = Room.databaseBuilder(context, ChatDatabase::class.java, KNOWLEDGE_TEST_DB)
-            .addMigrations(ChatDatabase.MIGRATION_10_11, ChatDatabase.MIGRATION_11_12)
+            .addMigrations(ChatDatabase.MIGRATION_10_11, ChatDatabase.MIGRATION_11_12, ChatDatabase.MIGRATION_12_13)
             .build()
         val repository = ChatRepository(database.chatDao())
         val prefs = context.getSharedPreferences(TRANSITION_PREFS, Context.MODE_PRIVATE)
@@ -345,7 +345,7 @@ class ChatOwnershipMigrationInstrumentedTest {
         context,
         ChatDatabase::class.java,
         TEST_DB
-    ).addMigrations(ChatDatabase.MIGRATION_9_10, ChatDatabase.MIGRATION_10_11, ChatDatabase.MIGRATION_11_12).build()
+    ).addMigrations(ChatDatabase.MIGRATION_9_10, ChatDatabase.MIGRATION_10_11, ChatDatabase.MIGRATION_11_12, ChatDatabase.MIGRATION_12_13).build()
 
     private companion object {
         const val TEST_DB = "chat-ownership-migration-instrumented"

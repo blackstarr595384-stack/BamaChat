@@ -16,6 +16,7 @@ import kotlinx.coroutines.runBlocking
 
 @HiltAndroidApp
 class BamaChatApplication : Application() {
+    @Inject lateinit var taskReminders: com.example.bamachat.service.TaskReminders
     @Inject lateinit var authenticatedUidProvider: AuthenticatedUidProvider
     @Inject lateinit var accountAuthTransitionRunner: AccountAuthTransitionRunner
     @Inject lateinit var pendingAccountConflictRecovery: PendingAccountConflictRecovery
@@ -38,6 +39,7 @@ class BamaChatApplication : Application() {
         }
 
         ServiceLocator.init(this)
+        taskReminders.start()
 
         try {
             Firebase.initialize(this)

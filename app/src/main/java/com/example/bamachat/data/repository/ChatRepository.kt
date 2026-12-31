@@ -39,6 +39,13 @@ class ChatRepository(private val chatDao: ChatDao) {
     suspend fun setTaskDone(scope: String, id: String, text: String, done: Boolean) =
         chatDao.setTaskDone(writableScope(scope), id, text, done)
 
+    suspend fun planTask(task: ChatTaskEntity) {
+        require(task.priority in 0..2)
+        require(task.reminderMinute == null || (task.dueDay != null && task.reminderMinute in 0..1439))
+        check(chatDao.planTask(writableScope(task.ownerScope), task.conversationId, task.text,
+            task.priority, task.dueDay, task.reminderMinute) == 1)
+    }
+
     suspend fun removeTask(scope: String, id: String, text: String) =
         chatDao.removeTask(writableScope(scope), id, text)
 

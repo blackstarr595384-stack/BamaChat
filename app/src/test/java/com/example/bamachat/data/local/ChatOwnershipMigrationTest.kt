@@ -116,7 +116,7 @@ class ChatOwnershipMigrationTest {
 
     private fun openCurrentDatabase(): ChatDatabase =
         Room.databaseBuilder(context, ChatDatabase::class.java, DATABASE_NAME)
-            .addMigrations(ChatDatabase.MIGRATION_9_10, ChatDatabase.MIGRATION_10_11, ChatDatabase.MIGRATION_11_12)
+            .addMigrations(ChatDatabase.MIGRATION_9_10, ChatDatabase.MIGRATION_10_11, ChatDatabase.MIGRATION_11_12, ChatDatabase.MIGRATION_12_13)
             .allowMainThreadQueries()
             .build()
             .also { it.openHelper.writableDatabase }

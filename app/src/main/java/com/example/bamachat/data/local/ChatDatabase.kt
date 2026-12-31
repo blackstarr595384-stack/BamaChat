@@ -21,7 +21,7 @@ import com.example.bamachat.data.provider.local.ProviderRoomSchema
         PersonaTrainingExampleEntity::class, ChatMessageFtsEntity::class,
         ProviderEntity::class, ProviderModelEntity::class
     ],
-    version = 12,
+    version = 13,
     exportSchema = true
 )
 abstract class ChatDatabase : RoomDatabase() {
@@ -29,6 +29,14 @@ abstract class ChatDatabase : RoomDatabase() {
     abstract fun providerDao(): ProviderDao
 
     companion object {
+        val MIGRATION_12_13 = object : Migration(12, 13) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE chat_tasks ADD COLUMN priority INTEGER NOT NULL DEFAULT 1")
+                db.execSQL("ALTER TABLE chat_tasks ADD COLUMN dueDay INTEGER")
+                db.execSQL("ALTER TABLE chat_tasks ADD COLUMN reminderMinute INTEGER")
+            }
+        }
+
         val MIGRATION_11_12 = object : Migration(11, 12) {
             override fun migrate(db: SupportSQLiteDatabase) {
                 db.execSQL("""CREATE TABLE chat_tasks (
@@ -491,7 +499,7 @@ abstract class ChatDatabase : RoomDatabase() {
                         .addMigrations(
                             MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4,
                             MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7,
-                            MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10, MIGRATION_10_11, MIGRATION_11_12
+                            MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10, MIGRATION_10_11, MIGRATION_11_12, MIGRATION_12_13
                         )
                         .addCallback(object : RoomDatabase.Callback() {
                             override fun onDestructiveMigration(db: SupportSQLiteDatabase) {

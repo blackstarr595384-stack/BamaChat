@@ -52,6 +52,7 @@ class ChatRecapDialogTest {
                     titles = mapOf("source" to "Entwicklung"),
                     currentId = "other",
                     canSwitch = canSwitch.value,
+                    onPlan = { task.value = it },
                     onDone = { item, done -> task.value = item.copy(done = done) },
                     onRemove = {},
                     onOpen = { opened = it },
@@ -59,6 +60,12 @@ class ChatRecapDialogTest {
                 )
             }
         }
+        compose.onNodeWithText("Planen").performClick()
+        compose.onNodeWithText("Hoch").performScrollTo().performClick()
+        compose.onNodeWithText("Speichern").performClick()
+        compose.onNodeWithText("Hoch").assertIsDisplayed()
+        compose.onNodeWithText("Sortiert nach Priorität · Wechseln").performClick()
+        compose.onNodeWithText("Sortiert nach Datum · Wechseln").assertIsDisplayed()
         compose.onNodeWithText("Chat öffnen").assertIsNotEnabled()
         compose.onNodeWithText("Navigation testen").performClick()
         compose.onNodeWithText("Erledigt (1)").assertIsDisplayed()

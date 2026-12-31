@@ -167,8 +167,9 @@ android {
     testOptions {
         unitTests.all {
             it.maxHeapSize = "256m"
-            it.jvmArgs("-Xms128m", "-XX:MaxMetaspaceSize=128m")
+            it.jvmArgs("-Xms128m", "-XX:MaxMetaspaceSize=256m")
             it.maxParallelForks = 1
+            it.testLogging.exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL
         }
     }
 
